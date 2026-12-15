@@ -1,0 +1,6 @@
+APOSTILA 2027 — como gerar o APK
+1) Crie um repositório no GitHub e suba TODOS os arquivos desta pasta (inclusive .github).
+2) Aba Actions > Build APK > Run workflow.
+3) Ao terminar verde, baixe o artefato apostila-2027-apk e instale o app-debug.apk no Android.
+Sem GitHub: abra APOSTILA-2027.html no navegador do celular/PC/iPhone e use Adicionar à tela inicial.
+Login padrão neste aparelho: aluno / apostila2027 (troque em Configurações).
