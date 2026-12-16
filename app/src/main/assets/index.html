@@ -77,6 +77,12 @@ let lastAct=Date.now();
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now();sessionStorage.setItem('a27act',lastAct)}));
 setInterval(()=>{if(sessionStorage.getItem('a27log')&&Date.now()-lastAct>30*60*1000){logout();alert('Sessão expirada após 30 minutos sem uso. Entre novamente.')}} ,30000);
 const ADMIN_HASH='6a254772f728496eb61e38069c1d68249a7c37eb01482b084e17ae70171e30e1';
+function printPage(){if(window.AndroidPrint&&AndroidPrint.printPage){AndroidPrint.printPage()}else{window.print()}}
+/* Servidor de cadastros (Supabase): preencher url e anonKey após criar o projeto.
+   Com isso, todo cadastro/login fica salvo no servidor e aparece na Área do Admin
+   em qualquer aparelho, com trava de 1 aparelho e reset de senha pelo Admin. */
+const BACKEND={url:'',anonKey:''};
+async function rpc(fn,args){if(!BACKEND.url)return null;const r=await fetch(BACKEND.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:BACKEND.anonKey,Authorization:'Bearer '+BACKEND.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error('servidor');return r.json()}
 let authMode='login';
 function showAuth(m){authMode=m;$('#confirmBox').classList.toggle('hidden',m!=='reg');$('#authBtn').textContent=m==='reg'?'Criar conta e entrar':'Entrar';$('#tabLogin').className=m==='login'?'primary':'';$('#tabReg').className=m==='reg'?'primary':'';$('#lerr').textContent=''}
 async function hashPw(txt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of txt)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}}
@@ -89,8 +95,13 @@ async function doLogin(){
  if(authMode==='reg'){
   if(pw!==$('#lp2').value){$('#lerr').textContent='As senhas não conferem. Digite igual nos dois campos.';return}
   if(S.accounts.find(a=>a.email===email)){$('#lerr').textContent='Este e-mail já tem conta neste aparelho. Toque em Entrar.';return}
+  if(BACKEND.url){try{const st=await rpc('a27_register',{p_email:email,p_hash:h,p_device:S.deviceId});if(st!=='ok'){$('#lerr').textContent=st==='exists'?'Este e-mail já tem conta. Toque em Entrar.':'Cadastro recusado pelo servidor ('+st+').';return}}catch(e){$('#lerr').textContent='Sem conexão com o servidor de cadastros. Tente de novo.';return}}
   S.accounts.push({email,hash:h,deviceId:S.deviceId,created:new Date().toISOString(),blocked:false,lastLogin:new Date().toISOString()});save();enterApp(email);return;
  }
+ if(BACKEND.url){try{const st=await rpc('a27_login',{p_email:email,p_hash:h,p_device:S.deviceId});
+   if(st==='ok'){if(!S.accounts.find(a=>a.email===email))S.accounts.push({email,hash:h,deviceId:S.deviceId,created:new Date().toISOString(),blocked:false,lastLogin:new Date().toISOString()});save();enterApp(email);return}
+   $('#lerr').textContent=st==='blocked'?'Conta bloqueada pelo administrador.':st==='device'?'Esta conta já está vinculada a outro aparelho. Só 1 aparelho por conta. Peça ao Admin para liberar.':'E-mail ou senha incorretos.';return;
+  }catch(e){$('#lerr').textContent='Sem conexão com o servidor de cadastros. Tente de novo.';return}}
  const acc=S.accounts.find(a=>a.email===email);
  if(!acc){$('#lerr').textContent='Conta não encontrada neste aparelho. Primeira vez aqui? Toque em Criar conta.';return}
  if(acc.blocked){$('#lerr').textContent='Conta bloqueada pelo administrador.';return}
@@ -139,7 +150,7 @@ function openTopic(id){
  '<div class="card" style="border-top:8px solid '+t.color+'"><div style="font-size:44px">'+t.icon+'</div><h1>'+esc(t.titulo)+'</h1><p class="small">Ilustração: '+t.icon+' '+esc(t.materia)+' — fonte: sua apostila básica anexada.</p>'+
  '<div class="row noprint"><button class="primary" onclick="markStudied(\''+id+'\')">'+(S.studied[id]?'✅ Estudado':'✔ Marcar como estudado')+'</button>'+
  '<button onclick="toggleFav(\''+id+'\')">'+(S.fav[id]?'⭐ Favoritado':'☆ Favoritar')+'</button>'+
- '<button onclick="shareTopic(\''+id+'\')">↗ Compartilhar</button><button onclick="window.print()">🖨 Imprimir / PDF</button>'+
+ '<button onclick="shareTopic(\''+id+'\')">↗ Compartilhar</button><button onclick="printPage()">🖨 Imprimir / PDF</button>'+
  '<button onclick="focusMode()">🎯 Modo Foco + Pomodoro</button></div><div id="pom"></div></div>'+
  '<div class="card"><h3>📌 Resumo do professor (Pílulas de Conhecimento)</h3>'+paras(t.pilulas)+'</div>'+
  '<div class="card"><h3>🗂️ Explicação detalhada / quadro-resumo (Mapeamento)</h3>'+paras(t.mapa)+'</div>'+
@@ -172,7 +183,7 @@ function vMapas(){
  '<button onclick="mapZoom=Math.min(2,mapZoom+.2);vMapas()">＋ Zoom</button><button onclick="mapZoom=Math.max(.5,mapZoom-.2);vMapas()">－ Zoom</button>'+
  '<button onclick="expandAll(true)">Expandir tudo</button><button onclick="expandAll(false)">Recolher tudo</button>'+
  '<button onclick="document.querySelector(\'.mind\').requestFullscreen&&document.querySelector(\'.mind\').requestFullscreen()">⛶ Tela cheia</button>'+
- '<button onclick="downloadMap()">⬇ Baixar PNG</button><button onclick="window.print()">🖨 PDF</button></div><div id="mapbox" style="margin-top:12px"></div>';
+ '<button onclick="downloadMap()">⬇ Baixar PNG</button><button onclick="printPage()">🖨 PDF</button></div><div id="mapbox" style="margin-top:12px"></div>';
  $('#mapmat').onchange=e=>{mapMat=e.target.value;vMapas()};
  drawMap();
 }
@@ -303,9 +314,16 @@ function vConfig(){
 }
 async function openAdmin(){
  if(await hashPw($('#adminPw').value)!==ADMIN_HASH){alert('Senha do Admin incorreta.');return}
+ if(BACKEND.url){try{const rows=await rpc('a27_admin_list',{p_admin_hash:ADMIN_HASH});
+  $('#adminBox').innerHTML='<p><b>Cadastros no servidor ('+rows.length+')</b></p>'+(rows.length?rows.map(a=>'<div class="card"><b>'+esc(a.email)+'</b><br><span class="small">Cadastro: '+new Date(a.created_at).toLocaleString('pt-BR')+'<br>Último login: '+(a.last_login?new Date(a.last_login).toLocaleString('pt-BR'):'—')+'<br>'+(a.blocked?'🚫 bloqueado':'✅ ativo')+'<br>Senha: •••••••• (criptografada)</span><div class="row"><button onclick="serverAdmin(\'block\',\''+esc(a.email)+'\')">'+(a.blocked?'Desbloquear':'Bloquear')+'</button><button onclick="serverAdmin(\'reset\',\''+esc(a.email)+'\')">Resetar / modificar senha</button><button onclick="serverAdmin(\'unbind\',\''+esc(a.email)+'\')">Liberar aparelho</button><button onclick="serverAdmin(\'delete\',\''+esc(a.email)+'\')">Excluir cadastro</button></div></div>').join(''):'<p class="small">Nenhum cadastro no servidor ainda.</p>');
+  return}catch(e){alert('Erro ao buscar cadastros no servidor.');return}}
  const rows=S.accounts.length?S.accounts.map((a,i)=>'<div class="card"><b>'+esc(a.email)+'</b><br><span class="small">Cadastro: '+new Date(a.created).toLocaleString('pt-BR')+'<br>Último login: '+(a.lastLogin?new Date(a.lastLogin).toLocaleString('pt-BR'):'—')+'<br>Aparelho: '+(a.deviceId===S.deviceId?'este aparelho':'outro aparelho')+' · '+(a.blocked?'🚫 bloqueado':'✅ ativo')+'<br>Senha: •••••••• (guardada criptografada, não fica visível nem para o Admin)</span><div class="row"><button onclick="adminBlock('+i+')">'+(a.blocked?'Desbloquear':'Bloquear')+'</button><button onclick="adminReset('+i+')">Resetar senha</button><button onclick="adminUnbind('+i+')">Liberar aparelho</button><button onclick="adminDelete('+i+')">Excluir cadastro</button></div></div>').join(''):'<p class="small">Nenhum cadastro neste aparelho ainda.</p>';
  $('#adminBox').innerHTML='<p><b>Cadastros neste aparelho ('+S.accounts.length+')</b></p>'+rows+'<p class="small">⚠️ Sem servidor, o Admin só vê os cadastros feitos <b>neste aparelho</b>. Para ver e controlar cadastros de todos os celulares dos alunos e travar 1 aparelho de verdade entre aparelhos diferentes, precisa do servidor de login (estrutura no ZIP, pasta servidor-login).</p>';
 }
+async function serverAdmin(action,email){let newHash=null;
+ if(action==='reset'){const nova=prompt('Nova senha para '+email+':');if(!nova)return;newHash=await hashPw(nova)}
+ if(action==='delete'&&!confirm('Excluir o cadastro de '+email+'?'))return;
+ try{await rpc('a27_admin_action',{p_admin_hash:ADMIN_HASH,p_email:email,p_action:action,p_new_hash:newHash});alert('Feito.');$('#adminBox').innerHTML='<label>Senha do Admin<input id="adminPw" type="password"></label><p><button class="primary" onclick="openAdmin()">Atualizar lista</button></p>'}catch(e){alert('Erro no servidor. Tente de novo.')}}
 function adminBlock(i){S.accounts[i].blocked=!S.accounts[i].blocked;save();openAdminRefresh()}
 function adminUnbind(i){S.accounts[i].deviceId=null;save();alert('Aparelho liberado: no próximo login a conta vincula o aparelho atual.');openAdminRefresh()}
 function adminDelete(i){if(confirm('Excluir o cadastro de '+S.accounts[i].email+'?')){S.accounts.splice(i,1);save();openAdminRefresh()}}
