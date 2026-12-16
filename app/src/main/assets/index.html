@@ -81,7 +81,7 @@ function printPage(){if(window.AndroidPrint&&AndroidPrint.printPage){AndroidPrin
 /* Servidor de cadastros (Supabase): preencher url e anonKey após criar o projeto.
    Com isso, todo cadastro/login fica salvo no servidor e aparece na Área do Admin
    em qualquer aparelho, com trava de 1 aparelho e reset de senha pelo Admin. */
-const BACKEND={url:'',anonKey:''};
+const BACKEND={url:'https://kfppflnrmnnlefkihlyt.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmcHBmbG5ybW5ubGVma2lobHl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDI1MjYsImV4cCI6MjExMzAxODUyNn0.5BGIniiPVluoWIFDT1sTLhVE-aCEvexSZ3slr-EBqPA'};
 async function rpc(fn,args){if(!BACKEND.url)return null;const r=await fetch(BACKEND.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:BACKEND.anonKey,Authorization:'Bearer '+BACKEND.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error('servidor');return r.json()}
 let authMode='login';
 function showAuth(m){authMode=m;$('#confirmBox').classList.toggle('hidden',m!=='reg');$('#authBtn').textContent=m==='reg'?'Criar conta e entrar':'Entrar';$('#tabLogin').className=m==='login'?'primary':'';$('#tabReg').className=m==='reg'?'primary':'';$('#lerr').textContent=''}
