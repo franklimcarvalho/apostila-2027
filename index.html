@@ -66,7 +66,11 @@ const $=s=>document.querySelector(s);
 try{if(!localStorage.getItem('a27base18')){localStorage.removeItem('apostila2027');sessionStorage.removeItem('a27log');localStorage.setItem('a27base18','1')}}catch(e){}
 let S; try{S=JSON.parse(localStorage.getItem('apostila2027')||'{}')}catch(e){S={}}
 S=Object.assign({studied:{},fav:{},notes:{},cards:{},history:[],wrong:[],last:null,theme:'light',fs:17,accounts:[],deviceId:null,review:{},hours:2},S);
-if(!Array.isArray(S.accounts))S.accounts=[];if(!S.deviceId){S.deviceId='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){}}
+if(!Array.isArray(S.accounts))S.accounts=[];
+/* aparelho estavel: no Android usa o ID do aparelho (nao muda ao atualizar/reinstalar) */
+try{if(window.AndroidDevice&&AndroidDevice.getId){const _aid=AndroidDevice.getId();if(_aid)S.deviceId='and-'+_aid}}catch(e){}
+if(!S.deviceId){S.deviceId='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36)}
+try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){}
 let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

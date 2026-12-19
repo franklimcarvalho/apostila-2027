@@ -40,7 +40,7 @@ begin
   select * into a from a27_accounts where email = lower(p_email);
   if not found or a.pass_hash <> p_hash then return 'invalid'; end if;
   if a.blocked then return 'blocked'; end if;
-  if a.device_id is not null and a.device_id <> p_device then return 'device'; end if;
+  -- senha certa = mesma conta: atualiza o aparelho vinculado (baixar/atualizar nao bloqueia)
   update a27_accounts set device_id = p_device, last_login = now() where email = a.email;
   return 'ok';
 end $$;

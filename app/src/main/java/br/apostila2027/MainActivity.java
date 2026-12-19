@@ -2,6 +2,7 @@ package br.apostila2027;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -26,6 +27,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    public class DeviceBridge {
+        @JavascriptInterface
+        public String getId() {
+            try { return Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID); }
+            catch (Exception e) { return ""; }
+        }
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -36,6 +45,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         web.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
+        web.addJavascriptInterface(new DeviceBridge(), "AndroidDevice");
         web.setWebViewClient(new WebViewClient());
         web.loadUrl("file:///android_asset/index.html");
     }
