@@ -75,13 +75,13 @@ let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paras(arr){return arr.map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')}
-const APP_VERSION='2.3';
-const MATS=[...new Set(DATA.topicos.map(t=>t.materia))].sort((a,b)=>(a==='Matemática'?-1:b==='Matemática'?1:0));
+const APP_VERSION='2.4';
+const MATS=['Matemática',...[...new Set(DATA.topicos.map(t=>t.materia))].filter(m=>m!=='Matemática')];
 const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))].sort((a,b)=>{const r=m=>m==='Matemática'?0:m.startsWith('Matemática')?1:2;return r(a)-r(b)});
 function topic(id){return DATA.topicos.find(t=>t.id===id)}
 function pct(a,b){return b?Math.round(a*100/b):0}
 let view='inicio', curTopic=null, sim=null, flashIdx=0, flashFlip=false, pom=null, mapMat=MATS[0], mapZoom=1, mapOpen={};
-const MENU=[['inicio','🏠 Início'],['materias','📚 Matérias'],['mapas','🗺️ Mapas Mentais'],['dicas','💡 Dicas'],['simulado','📝 Simulado'],['progresso','📈 Meu Progresso'],['buscar','🔎 Buscar'],['config','⚙️ Configurações']];
+const MENU=[['inicio','🏠 Início'],['materias','📚 Estudos / Matérias'],['mapas','🗺️ Mapas Mentais'],['dicas','💡 Dicas'],['simulado','📝 Simulado'],['progresso','📈 Meu Progresso'],['buscar','🔎 Buscar'],['config','⚙️ Configurações']];
 function renderMenu(){$('#menu').innerHTML=MENU.map(m=>'<button class="'+(view===m[0]?'on':'')+'" onclick="go(\''+m[0]+'\')">'+m[1]+'</button>').join('')}
 function go(v){view=v;document.body.classList.remove('focusmode');renderMenu();window.scrollTo(0,0);({inicio:vInicio,materias:vMaterias,mapas:vMapas,dicas:vDicas,simulado:vSimulado,progresso:vProgresso,buscar:vBuscar,config:vConfig}[v]||vInicio)()}
 function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();save()}
@@ -135,7 +135,7 @@ function vInicio(){
  '<div class="card"><div class="row"><div><div class="kpi">'+pct(done,total)+'%</div><div class="small">'+done+' de '+total+' tópicos estudados</div></div></div><div class="bar"><i style="width:'+pct(done,total)+'%"></i></div>'+
  (last?'<p><button class="primary" onclick="openTopic(\''+last.id+'\')">▶ Continuar de onde parei: '+esc(last.titulo)+'</button></p>':'<p><button class="primary" onclick="go(\'materias\')">▶ Começar pelas matérias</button></p>')+'</div>'+
  (due.length?'<div class="card"><h3>🔁 Revisão de hoje ('+due.length+')</h3>'+due.map(t=>'<p><button onclick="openTopic(\''+t.id+'\')">'+t.icon+' '+esc(t.titulo)+'</button></p>').join('')+'</div>':'')+
- '<div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);const d=ts.filter(t=>S.studied[t.id]).length;const q=DATA.questoes.filter(x=>x.materia===m).length;
+ '<h2>📚 Matérias de estudo</h2><p class="small">Toque em Estudar para abrir os assuntos de cada matéria — Matemática com os 14 assuntos da apostila, igual às outras.</p><div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);const d=ts.filter(t=>S.studied[t.id]).length;const q=DATA.questoes.filter(x=>x.materia===m).length;
   return '<div class="card"><h3>'+ts[0].icon+' '+esc(m)+'</h3><p class="small">'+ts.length+' tópicos'+(q?' · '+q+' questões reais':'')+(m==='Matemática'?' · '+DATA.questoes.filter(x=>x.tipo==='aberta').length+' exercícios da apostila':'')+'</p><div class="bar"><i style="width:'+pct(d,ts.length)+'%"></i></div><p class="small">'+d+'/'+ts.length+' estudados</p><button onclick="openMateria(\''+esc(m)+'\')">Estudar</button> <button onclick="startSim(\''+esc(m)+'\',10)">Simulado 10</button></div>'}).join('')+
  '</div>'+
  '<div class="card"><h3>📅 Plano automático</h3><p>Quantas horas por dia você tem? <input id="hours" type="number" min="0.5" step="0.5" value="'+S.hours+'" style="width:90px;display:inline-block"> <button class="blue" onclick="makePlan()">Montar cronograma</button></p><div id="plan"></div></div>';
@@ -153,11 +153,11 @@ function makePlan(){
 function openMateria(m){
  view='materias';renderMenu();
  const ts=DATA.topicos.filter(t=>t.materia===m);
- $('#app').innerHTML='<button onclick="go(\'materias\')">← Matérias</button><h1>'+ts[0].icon+' '+esc(m)+'</h1>'+
+ $('#app').innerHTML='<button onclick="go(\'materias\')">← Estudos / Matérias</button><h1>'+ts[0].icon+' '+esc(m)+'</h1><p class="small">'+ts.length+' assuntos para estudar'+(m==='Matemática'?' — os 14 assuntos da apostila de Matemática montada, na ordem dela':'')+' · '+ts.filter(t=>S.studied[t.id]).length+'/'+ts.length+' estudados</p>'+
  ts.map((t,i)=>'<div class="card"><b>'+(i+1)+'. '+esc(t.titulo)+'</b> '+(S.studied[t.id]?'<span class="tag">✅ estudado</span>':'')+(S.fav[t.id]?'<span class="tag">⭐ favorito</span>':'')+'<p class="small">'+esc((t.pilulas[0]||'').slice(0,180))+'…</p><button class="primary" onclick="openTopic(\''+t.id+'\')">Abrir tópico</button></div>').join('');
 }
 function vMaterias(){
- $('#app').innerHTML='<h1>📚 Matérias</h1><div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);return '<div class="card"><h3>'+ts[0].icon+' '+esc(m)+(m==='Matemática'?' <span class="tag">NOVO</span>':'')+'</h3><p class="small">'+ts.length+' tópicos · '+ts.reduce((a,t)=>a+t.cards.length,0)+' flashcards</p><button class="primary" onclick="openMateria(\''+esc(m)+'\')">Ver tópicos</button></div>'}).join('')+'</div>';
+ $('#app').innerHTML='<h1>📚 Estudos — Matérias</h1><p class="small">Todas as matérias de estudo da apostila, com os assuntos de cada uma. Toque em uma matéria para abrir a lista de assuntos.</p><div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);const d=ts.filter(t=>S.studied[t.id]).length;return '<div class="card"><h3>'+ts[0].icon+' '+esc(m)+(m==='Matemática'?' <span class="tag">NOVO</span>':'')+'</h3><p class="small">'+ts.length+' assuntos · '+ts.reduce((a,t)=>a+t.cards.length,0)+' flashcards</p><div class="bar"><i style="width:'+pct(d,ts.length)+'%"></i></div><p class="small">'+d+'/'+ts.length+' estudados</p><button class="primary" onclick="openMateria(\''+esc(m)+'\')">'+(m==='Matemática'?'Estudar os 14 assuntos':'Ver assuntos')+'</button></div>'}).join('')+'</div>';
 }
 function openTopic(id){
  const t=topic(id);if(!t)return;curTopic=id;S.last=id;save();view='materias';renderMenu();window.scrollTo(0,0);
