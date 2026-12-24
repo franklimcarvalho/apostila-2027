@@ -7,6 +7,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -47,6 +48,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         web.addJavascriptInterface(new DeviceBridge(), "AndroidDevice");
         web.setWebViewClient(new WebViewClient());
+        // Sem WebChromeClient, alert/confirm/prompt do JavaScript nao aparecem no APK
+        // (era a causa do "Apagar progresso nao funcionou" na v2.2).
+        web.setWebChromeClient(new WebChromeClient());
         web.loadUrl("file:///android_asset/index.html");
     }
 

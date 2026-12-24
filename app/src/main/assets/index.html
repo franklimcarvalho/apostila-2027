@@ -75,8 +75,9 @@ let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paras(arr){return arr.map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')}
-const MATS=[...new Set(DATA.topicos.map(t=>t.materia))];
-const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))];
+const APP_VERSION='2.3';
+const MATS=[...new Set(DATA.topicos.map(t=>t.materia))].sort((a,b)=>(a==='Matemática'?-1:b==='Matemática'?1:0));
+const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))].sort((a,b)=>{const r=m=>m==='Matemática'?0:m.startsWith('Matemática')?1:2;return r(a)-r(b)});
 function topic(id){return DATA.topicos.find(t=>t.id===id)}
 function pct(a,b){return b?Math.round(a*100/b):0}
 let view='inicio', curTopic=null, sim=null, flashIdx=0, flashFlip=false, pom=null, mapMat=MATS[0], mapZoom=1, mapOpen={};
@@ -129,7 +130,8 @@ function vInicio(){
  const done=Object.keys(S.studied).length,total=DATA.topicos.length;
  const last=S.last?topic(S.last):null;
  const due=Object.entries(S.review).filter(([id,d])=>new Date(d)<=new Date()).map(([id])=>topic(id)).filter(Boolean);
- $('#app').innerHTML='<h1>Olá! Vamos estudar? 🎯</h1>'+
+ $('#app').innerHTML='<h1>Olá! Vamos estudar? 🎯</h1><p class="small">APOSTILA 2027 · versão '+APP_VERSION+'</p>'+
+ '<div class="card" style="border:3px solid #2563eb"><h3>🔢 Matemática — NOVO ✅</h3><p><b>14 assuntos</b> completos (Conjuntos Numéricos até Tratamento da Informação) · 140 flashcards · 37 questões oficiais · 77 exercícios da apostila no simulado.</p><div class="row"><button class="primary" onclick="openMateria(\'Matemática\')">📚 Estudar os 14 assuntos</button><button class="blue" onclick="startSim(\'Matemática (exercícios da apostila)\',10)">📝 Simulado: exercícios de Matemática</button><button onclick="startSim(\'Matemática\',10)">Simulado: questões oficiais</button></div></div>'+
  '<div class="card"><div class="row"><div><div class="kpi">'+pct(done,total)+'%</div><div class="small">'+done+' de '+total+' tópicos estudados</div></div></div><div class="bar"><i style="width:'+pct(done,total)+'%"></i></div>'+
  (last?'<p><button class="primary" onclick="openTopic(\''+last.id+'\')">▶ Continuar de onde parei: '+esc(last.titulo)+'</button></p>':'<p><button class="primary" onclick="go(\'materias\')">▶ Começar pelas matérias</button></p>')+'</div>'+
  (due.length?'<div class="card"><h3>🔁 Revisão de hoje ('+due.length+')</h3>'+due.map(t=>'<p><button onclick="openTopic(\''+t.id+'\')">'+t.icon+' '+esc(t.titulo)+'</button></p>').join('')+'</div>':'')+
@@ -155,7 +157,7 @@ function openMateria(m){
  ts.map((t,i)=>'<div class="card"><b>'+(i+1)+'. '+esc(t.titulo)+'</b> '+(S.studied[t.id]?'<span class="tag">✅ estudado</span>':'')+(S.fav[t.id]?'<span class="tag">⭐ favorito</span>':'')+'<p class="small">'+esc((t.pilulas[0]||'').slice(0,180))+'…</p><button class="primary" onclick="openTopic(\''+t.id+'\')">Abrir tópico</button></div>').join('');
 }
 function vMaterias(){
- $('#app').innerHTML='<h1>📚 Matérias</h1><div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);return '<div class="card"><h3>'+ts[0].icon+' '+esc(m)+'</h3><p class="small">'+ts.length+' tópicos · '+ts.reduce((a,t)=>a+t.cards.length,0)+' flashcards</p><button class="primary" onclick="openMateria(\''+esc(m)+'\')">Ver tópicos</button></div>'}).join('')+'</div>';
+ $('#app').innerHTML='<h1>📚 Matérias</h1><div class="grid">'+MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);return '<div class="card"><h3>'+ts[0].icon+' '+esc(m)+(m==='Matemática'?' <span class="tag">NOVO</span>':'')+'</h3><p class="small">'+ts.length+' tópicos · '+ts.reduce((a,t)=>a+t.cards.length,0)+' flashcards</p><button class="primary" onclick="openMateria(\''+esc(m)+'\')">Ver tópicos</button></div>'}).join('')+'</div>';
 }
 function openTopic(id){
  const t=topic(id);if(!t)return;curTopic=id;S.last=id;save();view='materias';renderMenu();window.scrollTo(0,0);
@@ -228,7 +230,8 @@ function vDicas(){
 /* simulado */
 function vSimulado(){
  $('#app').innerHTML='<h1>📝 Simulado comentado</h1><p class="small">854 questões reais · gabarito oficial · todas com comentário + 77 exercícios de Matemática da apostila (resposta aberta, com gabarito para conferir). Escolha a matéria para filtrar.</p>'+
- '<div class="card"><label>Matéria<select id="simmat"><option value="">Geral (todas)</option>'+QMATS.map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label>'+
+ '<div class="card" style="border:3px solid #2563eb"><h3>🔢 Simulado de Matemática</h3><div class="row"><button class="primary" onclick="startSim(\'Matemática (exercícios da apostila)\',10)">Exercícios da apostila (77) — fazer 10</button><button class="blue" onclick="startSim(\'Matemática\',10)">Questões oficiais (37) — fazer 10</button><button onclick="startSim(\'Matemática (exercícios da apostila)\',9999)">Todos os 77 exercícios</button></div></div>'+
+ '<div class="card"><label>Matéria<select id="simmat"><option value="">Geral (todas — '+DATA.questoes.length+')</option>'+QMATS.map(m=>'<option value="'+esc(m)+'">'+esc(m)+' ('+DATA.questoes.filter(q=>q.materia===m).length+')</option>').join('')+'</select></label>'+
  '<label>Quantidade<select id="simqtd"><option>10</option><option>20</option><option>30</option><option value="9999">Todas</option></select></label>'+
  '<p><button class="primary" onclick="startSim(document.querySelector(\'#simmat\').value,parseInt(document.querySelector(\'#simqtd\').value))">Começar simulado</button> '+
  (S.wrong.length?'<button class="blue" onclick="redoWrong()">Refazer só as que errei ('+S.wrong.length+')</button>':'')+'</p></div>'+
@@ -298,8 +301,13 @@ function vProgresso(){
  $('#app').innerHTML='<h1>📈 Meu Progresso</h1><div class="card"><div class="kpi">'+pct(done,DATA.topicos.length)+'%</div><p>'+done+'/'+DATA.topicos.length+' tópicos · ⭐ '+Object.values(S.fav).filter(Boolean).length+' favoritos · ❌ '+S.wrong.length+' questões para refazer</p><div class="bar"><i style="width:'+pct(done,DATA.topicos.length)+'%"></i></div></div>'+
  MATS.map(m=>{const ts=DATA.topicos.filter(t=>t.materia===m);const d=ts.filter(t=>S.studied[t.id]).length;return '<div class="card"><b>'+ts[0].icon+' '+esc(m)+'</b> — '+d+'/'+ts.length+'<div class="bar"><i style="width:'+pct(d,ts.length)+'%"></i></div></div>'}).join('')+
  '<div class="card"><h3>Histórico de simulados</h3>'+(S.history.length?S.history.slice(-15).reverse().map(h=>'<p>'+new Date(h.date).toLocaleString('pt-BR')+' · '+esc(h.mat)+' · <b>'+h.ok+'/'+h.total+' ('+pct(h.ok,h.total)+'%)</b></p>').join(''):'<p class="small">Nenhum simulado ainda.</p>')+'</div>'+
+ '<div class="card"><h3>Apagar progresso</h3><div id="wipeBox">'+wipeBtn()+'</div></div>'+
  '<div class="card"><h3>Backup do progresso</h3><div class="row"><button onclick="exportBackup()">⬇ Exportar backup</button><label class="small">Importar <input type="file" accept=".json" onchange="importBackup(this)"></label></div></div>';
 }
+function wipeBtn(){return '<button onclick="wipeAsk()">🗑 Apagar progresso de estudo</button><p class="small">Apaga tópicos estudados, favoritos, anotações, histórico e questões erradas deste aparelho. <b>Não apaga sua conta nem o login.</b></p>'}
+function wipeAsk(){const b=$('#wipeBox');if(b)b.innerHTML='<p><b>Tem certeza?</b> O progresso de estudo deste aparelho será apagado. Sua conta e seu login continuam.</p><div class="row"><button class="primary" onclick="wipeDo()">Sim, apagar progresso</button><button onclick="wipeCancel()">Cancelar</button></div>'}
+function wipeCancel(){const b=$('#wipeBox');if(b)b.innerHTML=wipeBtn()}
+function wipeDo(){S.studied={};S.fav={};S.notes={};S.cards={};S.history=[];S.wrong=[];S.review={};S.last=null;save();if(view==='progresso')vProgresso();const b=$('#wipeBox');if(b)b.innerHTML='<p><b>✅ Progresso apagado.</b> Conta e login mantidos.</p>'+wipeBtn()}
 function exportBackup(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S));a.download='apostila2027-progresso.json';a.click()}
 function importBackup(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{S=Object.assign(S,JSON.parse(t));save();alert('Backup importado.');go('progresso')})}
 function vBuscar(){
@@ -320,7 +328,7 @@ function vConfig(){
  '<button id="installBtn" class="blue hidden">📲 Instalar APOSTILA 2027</button></div>'+
  '<div class="card"><h3>👤 Minha conta</h3><p class="small">Logado como <b>'+esc(sessionStorage.getItem('a27log')||'')+'</b> · aparelho vinculado: este aparelho (1 por conta)</p><button onclick="logout()">Sair da conta</button></div>'+
  '<div class="card"><h3>🔐 Área do Admin</h3><p class="small">Somente o administrador. Os outros usuários não veem esta área.</p><div id="adminBox"><label>Senha do Admin<input id="adminPw" type="password" placeholder="Senha do Admin"></label><p><button class="primary" onclick="openAdmin()">Abrir área do Admin</button></p></div></div>'+
- '<div class="card"><h3>Dados</h3><button onclick="if(confirm(\'Apagar progresso deste aparelho?\')){localStorage.removeItem(\'apostila2027\');location.reload()}">Apagar progresso</button></div>';
+ '<div class="card"><h3>Dados</h3><p class="small">APOSTILA 2027 · versão '+APP_VERSION+'</p><div id="wipeBox">'+wipeBtn()+'</div></div>';
  setupInstall();
 }
 async function openAdmin(){
