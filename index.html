@@ -75,7 +75,7 @@ let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paras(arr){return arr.map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')}
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 const MATS=['Matemática',...[...new Set(DATA.topicos.map(t=>t.materia))].filter(m=>m!=='Matemática')];
 const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))].sort((a,b)=>{const r=m=>m==='Matemática'?0:m.startsWith('Matemática')?1:2;return r(a)-r(b)});
 function topic(id){return DATA.topicos.find(t=>t.id===id)}
@@ -229,7 +229,6 @@ function vDicas(){
 /* simulado */
 function vSimulado(){
  $('#app').innerHTML='<h1>📝 Simulado comentado</h1><p class="small">854 questões reais · gabarito oficial · todas com comentário + 74 exercícios de Matemática da apostila nova (múltipla escolha, com explicação). Escolha a matéria para filtrar.</p>'+
- '<div class="card" style="border:3px solid #2563eb"><h3>🔢 Simulado de Matemática</h3><div class="row"><button class="primary" onclick="startSim(\'Matemática (exercícios da apostila)\',10)">Exercícios da apostila (74) — fazer 10</button><button class="blue" onclick="startSim(\'Matemática\',10)">Questões oficiais (37) — fazer 10</button><button onclick="startSim(\'Matemática (exercícios da apostila)\',9999)">Todos os 74 exercícios</button></div></div>'+
  '<div class="card"><label>Matéria<select id="simmat"><option value="">Geral (todas — '+DATA.questoes.length+')</option>'+QMATS.map(m=>'<option value="'+esc(m)+'">'+esc(m)+' ('+DATA.questoes.filter(q=>q.materia===m).length+')</option>').join('')+'</select></label>'+
  '<label>Quantidade<select id="simqtd"><option>10</option><option>20</option><option>30</option><option value="9999">Todas</option></select></label>'+
  '<p><button class="primary" onclick="startSim(document.querySelector(\'#simmat\').value,parseInt(document.querySelector(\'#simqtd\').value))">Começar simulado</button> '+
