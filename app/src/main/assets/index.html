@@ -75,7 +75,7 @@ let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paras(arr){return arr.map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')}
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const MATS=['Matemática',...[...new Set(DATA.topicos.map(t=>t.materia))].filter(m=>m!=='Matemática')];
 const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))].sort((a,b)=>{const r=m=>m==='Matemática'?0:m.startsWith('Matemática')?1:2;return r(a)-r(b)});
 function topic(id){return DATA.topicos.find(t=>t.id===id)}
@@ -131,7 +131,6 @@ function vInicio(){
  const last=S.last?topic(S.last):null;
  const due=Object.entries(S.review).filter(([id,d])=>new Date(d)<=new Date()).map(([id])=>topic(id)).filter(Boolean);
  $('#app').innerHTML='<h1>Olá! Vamos estudar? 🎯</h1><p class="small">APOSTILA 2027 · versão '+APP_VERSION+'</p>'+
- '<div class="card" style="border:3px solid #2563eb"><h3>🔢 Matemática — apostila nova ✅</h3><p><b>12 módulos</b> completos (Conjuntos e raciocínio lógico até Leitura de gráficos) · 45 flashcards de fórmulas · 37 questões oficiais · 74 exercícios da apostila no simulado.</p><div class="row"><button class="primary" onclick="openMateria(\'Matemática\')">📚 Estudar os 12 módulos</button><button class="blue" onclick="startSim(\'Matemática (exercícios da apostila)\',10)">📝 Simulado: exercícios de Matemática</button><button onclick="startSim(\'Matemática\',10)">Simulado: questões oficiais</button></div></div>'+
  '<div class="card"><div class="row"><div><div class="kpi">'+pct(done,total)+'%</div><div class="small">'+done+' de '+total+' tópicos estudados</div></div></div><div class="bar"><i style="width:'+pct(done,total)+'%"></i></div>'+
  (last?'<p><button class="primary" onclick="openTopic(\''+last.id+'\')">▶ Continuar de onde parei: '+esc(last.titulo)+'</button></p>':'<p><button class="primary" onclick="go(\'materias\')">▶ Começar pelas matérias</button></p>')+'</div>'+
  (due.length?'<div class="card"><h3>🔁 Revisão de hoje ('+due.length+')</h3>'+due.map(t=>'<p><button onclick="openTopic(\''+t.id+'\')">'+t.icon+' '+esc(t.titulo)+'</button></p>').join('')+'</div>':'')+
