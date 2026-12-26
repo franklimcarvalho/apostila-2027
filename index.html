@@ -92,7 +92,7 @@ let saveWarn=false;
 function save(){try{localStorage.setItem('apostila2027',JSON.stringify(S))}catch(e){if(!saveWarn){saveWarn=true;alert('O navegador bloqueou o salvamento neste aparelho. Seu progresso pode não ficar salvo ao fechar.')}}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paras(arr){return arr.map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')}
-const APP_VERSION='2.9';
+const APP_VERSION='3.0';
 const MATS=['Matemática',...[...new Set(DATA.topicos.map(t=>t.materia))].filter(m=>m!=='Matemática')];
 const QMATS=[...new Set(DATA.questoes.map(q=>q.materia))].sort((a,b)=>{const r=m=>m==='Matemática'?0:m.startsWith('Matemática')?1:2;return r(a)-r(b)});
 function topic(id){return DATA.topicos.find(t=>t.id===id)}
@@ -109,7 +109,7 @@ function applyTheme(){document.body.classList.toggle('dark',S.theme==='dark');do
 let lastAct=Date.now();
 ['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now();sessionStorage.setItem('a27act',lastAct)}));
 setInterval(()=>{if(sessionStorage.getItem('a27log')&&Date.now()-lastAct>30*60*1000){logout();alert('Sessão expirada após 30 minutos sem uso. Entre novamente.')}} ,30000);
-const ADMIN_HASH='6a254772f728496eb61e38069c1d68249a7c37eb01482b084e17ae70171e30e1';
+const ADMIN_HASH='ae79b7cd62e9ecbb53b419859fbe3b1838a7de43e6a584200d71addd057a1804';
 function printPage(){if(window.AndroidPrint&&AndroidPrint.printPage){AndroidPrint.printPage()}else{window.print()}}
 /* Servidor de cadastros (Supabase): preencher url e anonKey após criar o projeto.
    Com isso, todo cadastro/login fica salvo no servidor e aparece na Área do Admin

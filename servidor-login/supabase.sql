@@ -21,7 +21,7 @@ alter table public.a27_accounts enable row level security;
 create table if not exists public.a27_admin (id int primary key, admin_hash text not null);
 alter table public.a27_admin enable row level security;
 insert into public.a27_admin (id, admin_hash)
-values (1, '6a254772f728496eb61e38069c1d68249a7c37eb01482b084e17ae70171e30e1')
+values (1, 'ae79b7cd62e9ecbb53b419859fbe3b1838a7de43e6a584200d71addd057a1804')
 on conflict (id) do update set admin_hash = excluded.admin_hash;
 
 create or replace function public.a27_register(p_email text, p_hash text, p_device text)
